@@ -16,12 +16,22 @@ latest_result: FaceDetectorResult = None
 
 
 # DetectionResult(detections=[Detection(bounding_box=BoundingBox(origin_x=569, origin_y=294, width=324, height=324), categories=[Category(index=0, score=0.9198199510574341, display_name=None, category_name=None)], keypoints=[NormalizedKeypoint(x=0.5325621962547302, y=0.5273392796516418, label='', score=0.0), NormalizedKeypoint(x=0.6399016976356506, y=0.534194827079773, label='', score=0.0), NormalizedKeypoint(x=0.5969359278678894, y=0.6313751339912415, label='', score=0.0), NormalizedKeypoint(x=0.5905869603157043, y=0.7282310128211975, label='', score=0.0), NormalizedKeypoint(x=0.4512244164943695, y=0.5746437907218933, label='', score=0.0), NormalizedKeypoint(x=0.6818028092384338, y=0.5820711851119995, label='', score=0.0)])])
-# face detector result: DetectionResult(detections=[Detection(bounding_box=BoundingBox(origin_x=569, origin_y=290, width=326, height=326), categories=[Category(index=0, score=0.9226958155632019, display_name=None, category_name=None)], keypoints=[NormalizedKeypoint(x=0.5326325297355652, y=0.5232337117195129, label='', score=0.0), NormalizedKeypoint(x=0.6398962140083313, y=0.5268511176109314, label='', score=0.0), NormalizedKeypoint(x=0.5977884531021118, y=0.6266793608665466, label='', score=0.0), NormalizedKeypoint(x=0.5924935340881348, y=0.7244426608085632, label='', score=0.0), NormalizedKeypoint(x=0.452321320772171, y=0.5731649398803711, label='', score=0.0), NormalizedKeypoint(x=0.6829012632369995, y=0.5741280317306519, label='', score=0.0)])])
 
 
 def print_result(result: FaceDetectorResult, output_image: mp.Image, timestamp_ms: int):
 	global latest_result
 	latest_result = result
+
+def draw_keypoints(frame, detection_result):
+	# Draw keypoints for each detected face
+	if detection_result and detection_result.detections:
+		h, w, _ = frame.shape
+		for detection in detection_result.detections:
+			if detection.keypoints:
+				for kp in detection.keypoints:
+					x = int(kp.x * w)
+					y = int(kp.y * h)
+					cv2.circle(frame, (x, y), 3, (0, 255, 0), -1)
 
 
 def main():
@@ -45,6 +55,9 @@ def main():
 
 			mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=frame)
 			detector.detect_async(mp_image, frames_count)
+
+			# Draw keypoints if available
+			draw_keypoints(frame, latest_result)
 
 			cv2.imshow('Webcam', frame)
 			if cv2.waitKey(1) & 0xFF == ord('q'):
